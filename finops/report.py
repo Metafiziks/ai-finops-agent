@@ -113,6 +113,7 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
               f"- Run `{manifest['run_id']}`, mode **{manifest['mode']}**, started {manifest['started'][:19]}Z",
               f"- Agent snapshot commit `{(manifest.get('snapshot_commit') or 'unknown')[:7]}`",
               *([f"- Models and retirement dates: {retiring}"] if retiring else []),
+              "- Prices: made up for the simulation" if simulated else
               f"- Prices: list price, {prices['sku']} in {prices['region']}, retrieved {prices['retrieved']}",
               f"- Spend: {money(manifest.get('spent_usd'), 2)} total, of which grading "
               f"{money(d['judge_cost_usd'], 2)} (grading is not part of cost per successful task)"

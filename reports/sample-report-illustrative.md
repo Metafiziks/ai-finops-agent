@@ -148,7 +148,7 @@ The judge and the keyword check disagreed on 0 answer cases.
 
 ## Run details
 
-- Run `20261217T201459Z-4de7`, mode **simulated**, started 2026-12-17T20:14:59Z
+- Run `20261217T201516Z-443c`, mode **simulated**, started 2026-12-17T20:15:16Z
 - Agent snapshot commit `42b2c66`
-- Prices: list price, invented in nowhere, retrieved never (made-up prices)
+- Prices: made up for the simulation
 - Spend: $12.78 total, of which grading $10.03 (grading is not part of cost per successful task) (simulated, nothing was billed)
