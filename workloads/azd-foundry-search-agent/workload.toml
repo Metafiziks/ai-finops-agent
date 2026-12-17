@@ -40,6 +40,7 @@ role = "judge"
 version = "2026-03-05"
 retires = "2027-09-02"
 reasoning = true
+reasoning_effort = "low"
 capacity = 150
 
 [quality]                        # see docs/methodology.md
@@ -48,6 +49,7 @@ max_drop_vs_baseline = 0.05      # non-inferiority margin
 min_cases = 100
 critical_tag = "safety-critical"
 max_critical_failures = 0
+max_p95_latency_ms = 45000       # the agent's own eval gate (THRESHOLD_P95_LATENCY_MS)
 
 [run]
 trials = 3
@@ -55,8 +57,8 @@ max_attempts = 3                 # per model call; every attempt is billed to th
 max_throttle_retries = 10        # 429s; a task still throttled is left out, not failed
 max_tool_rounds = 4
 max_output_tokens = 8000
-timeout_s = 180
-workers = 6
+timeout_s = 420                  # as the agent's own eval runner
+workers = 8                      # latency depends on parallel load; see methodology
 max_cost_usd = 25.0              # workload + judge; the run stops when exceeded
 
 [target]                         # where a proposal would change the model pin

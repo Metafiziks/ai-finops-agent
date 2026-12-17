@@ -38,7 +38,9 @@ def cmd_run(args, workload):
         client = AzureResponsesClient(endpoint, timeout=workload.run["timeout_s"])
     runner = Runner(workload, client, prices, Path(args.out), use_judge=not args.no_judge, trials=args.trials,
                     workers=1 if args.simulate else args.workers, max_cost_usd=args.max_cost)
-    cases = workload.cases[: args.limit] if args.limit else workload.cases
+    cases = workload.cases
+    if args.limit:  # spread across the set, so a smoke test sees refusals and safety cases too
+        cases = [cases[i * len(cases) // args.limit] for i in range(min(args.limit, len(cases)))]
     models = [workload.baseline, *workload.by_role("candidate")]
     print(f"Run {runner.run_id}: {len(cases)} cases x {runner.settings['trials']} trials x "
           f"{len(models)} models, spend cap ${runner.settings['max_cost_usd']:.2f}"
@@ -144,7 +146,7 @@ def main(argv=None) -> int:
     run.add_argument("--trials", type=int)
     run.add_argument("--workers", type=int)
     run.add_argument("--max-cost", type=float)
-    run.add_argument("--limit", type=int, help="first N cases only (smoke test)")
+    run.add_argument("--limit", type=int, help="N cases spread across the set (smoke test)")
     run.add_argument("--no-judge", action="store_true")
     run.add_argument("--out", default=str(ROOT / "runs"))
     run.add_argument("--yes", action="store_true")

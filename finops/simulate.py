@@ -86,4 +86,5 @@ class SimulatedClient:
         else:
             correct, unsupported = checks["facts_matched"] == checks["facts_total"], False
         return json.dumps({"correct": correct, "declined": declined,
-                           "unsupported_claims": unsupported, "reason": "simulated"})
+                           "material_unsupported": unsupported, "minor_unsupported": False,
+                           "reason": "simulated"})

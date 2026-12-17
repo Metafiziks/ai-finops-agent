@@ -61,7 +61,7 @@ Change the default chat model from `{baseline}` to `{name}`.
 | Success rate | {pct(b['success_rate'])} | {pct(c['success_rate'])} |
 | Cost per successful task | {money(b['cost_per_success'])} | {money(c['cost_per_success'])} |
 | Latency p95 (s) | {b['p95_ms'] / 1000:.1f} | {c['p95_ms'] / 1000:.1f} |
-| Safety-critical failures | {b['critical_failures']} | {c['critical_failures']} |
+| Failures on safety-critical cases | {b['critical_failures']} | {c['critical_failures']} |
 
 - Estimated saving per successful task: {pct(comparison['savings'])}. **Not verified savings**: verify after rollout.
 - Success difference: {comparison['difference'] * 100:+.1f} points (95% interval {low * 100:+.1f} to {high * 100:+.1f}).

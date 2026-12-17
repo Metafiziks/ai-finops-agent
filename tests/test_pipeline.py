@@ -112,6 +112,11 @@ class Deciding(Temp):
         self.assertEqual(decision["candidates"]["gpt-5-mini"]["verdict"], "inconclusive")
         self.assertIsNone(decision["recommended"])
 
+    def test_slow_candidates_are_not_recommended(self):
+        metrics = {"success_rate": 0.99, "critical_failures": 0, "p95_ms": 60_000}
+        comparison = {"difference_interval": (-0.01, 0.01), "savings": 0.8, "cases": 119}
+        self.assertEqual(verdict(metrics, comparison, workload().quality, [])[0], "inconclusive")
+
     def test_an_unfinished_run_is_never_a_verdict(self):
         run_dir = simulated_run(self.tmp)
         manifest = json.loads((run_dir / "manifest.json").read_text())

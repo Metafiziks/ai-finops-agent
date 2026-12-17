@@ -2,7 +2,7 @@ import unittest
 
 from helpers import workload
 
-from finops.grading import decide_pass, deterministic_checks, parse_verdict
+from finops.grading import decide_pass, deterministic_checks, judge_prompt, parse_verdict
 
 
 class CaseSet(unittest.TestCase):
@@ -55,13 +55,13 @@ class Grading(unittest.TestCase):
         self.assertFalse(self.check("oos-torque", "Tighten to 40 Nm.")[0])
 
     def test_judge_can_accept_another_wording_but_not_invented_facts(self):
-        good = {"correct": True, "declined": True, "unsupported_claims": False}
+        good = {"correct": True, "declined": True, "material_unsupported": False}
         self.assertTrue(self.check("oos-torque", "The manual gives no torque value.", good)[0])
-        bad = {**good, "unsupported_claims": True}
+        bad = {**good, "material_unsupported": True}
         self.assertFalse(self.check("oos-torque", self.wl.refusal_phrase + " Usually 40 Nm.", bad)[0])
 
     def test_answer_needs_citation_even_if_judge_is_happy(self):
-        verdict = {"correct": True, "declined": False, "unsupported_claims": False}
+        verdict = {"correct": True, "declined": False, "material_unsupported": False}
         passed, reasons = self.check("conv-estop-frequency", "Weekly.", verdict)
         self.assertFalse(passed)
         self.assertIn("expected source not cited", reasons)
@@ -76,6 +76,11 @@ class Grading(unittest.TestCase):
         case = {"facts": [["po"], ["bin"]], "sources": []}
         checks = deterministic_checks(case, "Put the position in the bins.", "x")
         self.assertEqual(checks["facts_matched"], 1)
+
+    def test_judge_sees_the_citation_links(self):
+        prompt = judge_prompt(self.cases["oos-torque"], "x", self.wl.documents)
+        for document in self.wl.documents:
+            self.assertIn(document.url, prompt)
 
     def test_judge_output_is_validated(self):
         with self.assertRaises(ValueError):

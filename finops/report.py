@@ -39,6 +39,10 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
                      "set, not a verified saving.")
     else:
         lines.append(f"**Keep {baseline}.** No candidate met every condition.")
+    if metrics[baseline]["success_rate"] < quality["min_success_rate"]:
+        lines += ["", f"**The current model does not meet the floor either:** {baseline} succeeded on "
+                  f"{pct(metrics[baseline]['success_rate'])} of tasks against a floor of "
+                  f"{quality['min_success_rate']:.0%}. Fix that before judging a swap by this floor."]
     lines += ["", "| Candidate | Verdict | Why |", "|---|---|---|"]
     lines += [f"| {n} | **{c['verdict']}** | {'; '.join(c['reasons'])} |" for n, c in d["candidates"].items()]
 
@@ -48,6 +52,7 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
         lines.append(f"| {label} | " + " | ".join(value(metrics[n]) for n in names) + " |")
 
     row("Success rate", lambda m: pct(m["success_rate"]))
+    row("Success rate if any unsupported detail fails", lambda m: pct(m["strict_success_rate"]))
     row("95% interval (cases)", lambda m: f"{pct(m['success_interval'][0])} to {pct(m['success_interval'][1])}")
     row("Successful / attempted tasks", lambda m: f"{m['successes']:.0f} / {m['tasks']}")
     row("**Cost per successful task**", lambda m: f"**{money(m['cost_per_success'])}**")
@@ -58,7 +63,7 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
         lambda m: f"{m['input_tokens_per_task']:.0f} / {m['output_tokens_per_task']:.0f}")
     row("Latency p50 / p95 (s)", lambda m: f"{m['p50_ms'] / 1000:.1f} / {m['p95_ms'] / 1000:.1f}")
     row("Failed tasks / retried calls", lambda m: f"{m['errors']} / {m['retries']}")
-    row("Safety-critical failures", lambda m: str(m["critical_failures"]))
+    row("Failures on safety-critical cases", lambda m: str(m["critical_failures"]))
     row("Exact refusal phrase on out-of-scope", lambda m: pct(m["refusal_phrase_rate"], 0))
 
     lines += ["", f"## Against the baseline ({baseline})", "",

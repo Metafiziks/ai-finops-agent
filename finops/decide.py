@@ -64,6 +64,8 @@ def model_metrics(tasks: list[dict], critical_tag: str) -> dict:
         "tasks": len(tasks), "cases": len(cases), "successes": successes,
         "success_rate": sum(scores) / len(scores) if scores else 0.0,
         "success_interval": wilson(sum(scores), len(scores)),
+        "strict_success_rate": sum(
+            bool(t["passed"]) and not (t["judge"] or {}).get("minor_unsupported") for t in tasks) / count,
         "cost_usd": cost,
         "cost_per_success": cost / successes if successes else None,
         "p50_ms": percentile([t["latency_ms"] for t in tasks], 50),
@@ -128,6 +130,10 @@ def verdict(metrics: dict, comparison: dict, quality: dict, incomplete: list[str
         reject.append(f"worse than baseline by more than {margin:.0%} even at the top of the interval")
     elif low < -margin:
         unsure.append(f"the interval allows a drop of {-low:.1%}, more than the {margin:.0%} margin")
+    limit = quality.get("max_p95_latency_ms")
+    if limit and metrics.get("p95_ms", 0) > limit:
+        unsure.append(f"p95 latency {metrics['p95_ms'] / 1000:.0f}s in this run exceeds the {limit / 1000:.0f}s "
+                      "limit; measure it at your own load")
     if comparison["cases"] < quality["min_cases"]:
         unsure.append(f"only {comparison['cases']} cases (minimum {quality['min_cases']})")
     if reject:
