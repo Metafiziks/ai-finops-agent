@@ -1,0 +1,75 @@
+# The first workload: the Metafiziks/azd-foundry-search-agent Azure template.
+name = "azd-foundry-search-agent"
+cases = "cases.jsonl"
+snapshot = "snapshot"            # copy of the agent's prompt and documents
+snapshot_commit = "42b2c669e41534a6ca9685e4bdf34572d9b7e4b1"
+refusal_phrase = "I could not find information about that in the available documents."
+
+[tool]                           # mirrors search_knowledge_base() in src/agent/main.py
+name = "search_knowledge_base"
+description = "Search the knowledge base documents using semantic ranking."
+top_k = 5
+
+[[model]]
+name = "gpt-5"
+role = "baseline"
+version = "2025-08-07"
+retires = "2027-02-09"
+reasoning = true
+capacity = 150                   # thousand tokens per minute; no standing charge on GlobalStandard
+
+[[model]]
+name = "gpt-5-mini"
+role = "candidate"
+version = "2025-08-07"
+retires = "2027-07-13"
+reasoning = true
+capacity = 150
+
+[[model]]
+name = "gpt-6-luna"
+role = "candidate"
+version = "2026-09-22"
+retires = "2028-03-11"
+reasoning = true
+capacity = 150
+
+[[model]]                        # grades answers; never a candidate
+name = "gpt-5.4"
+role = "judge"
+version = "2026-03-05"
+retires = "2027-09-02"
+reasoning = true
+capacity = 150
+
+[quality]                        # see docs/methodology.md
+min_success_rate = 0.90          # absolute floor
+max_drop_vs_baseline = 0.05      # non-inferiority margin
+min_cases = 100
+critical_tag = "safety-critical"
+max_critical_failures = 0
+
+[run]
+trials = 3
+max_attempts = 3                 # per model call; every attempt is billed to the task
+max_throttle_retries = 10        # 429s; a task still throttled is left out, not failed
+max_tool_rounds = 4
+max_output_tokens = 8000
+timeout_s = 180
+workers = 6
+max_cost_usd = 25.0              # workload + judge; the run stops when exceeded
+
+[target]                         # where a proposal would change the model pin
+repo = "Metafiziks/azd-foundry-search-agent"
+base = "main"
+local_path = "../azd-foundry-search-agent"
+
+[[target.edit]]
+file = "scripts/postprovision.sh"
+find = 'MODEL_NAME="${AZURE_AI_MODEL_NAME:-gpt-5}"'
+replace = 'MODEL_NAME="${AZURE_AI_MODEL_NAME:-{name}}"'
+
+[[target.edit]]
+file = "scripts/postprovision.sh"
+find = 'MODEL_VERSION="${AZURE_AI_MODEL_VERSION:-2025-08-07}"'
+replace = 'MODEL_VERSION="${AZURE_AI_MODEL_VERSION:-{version}}"'

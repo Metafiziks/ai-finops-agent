@@ -1,0 +1,55 @@
+{
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "region": "eastus2",
+  "sku": "GlobalStandard",
+  "retrieved": "2026-12-17",
+  "source": "https://prices.azure.com/api/retail/prices (public list price; not your negotiated rate)",
+  "models": {
+    "gpt-5": {
+      "input": 1.25,
+      "cached_input": 0.125,
+      "cache_write": null,
+      "output": 10.0,
+      "meters": {
+        "input": "GPT 5 Inpt Glbl 1M Tokens",
+        "cached_input": "GPT 5 cchd Inpt Glbl 1M Tokens",
+        "output": "GPT 5 outpt Glbl 1M Tokens"
+      }
+    },
+    "gpt-5-mini": {
+      "input": 0.25,
+      "cached_input": 0.025,
+      "cache_write": null,
+      "output": 2.0,
+      "meters": {
+        "input": "GPT 5 Mini Inpt Glbl 1M Tokens",
+        "cached_input": "GPT 5 Mini cchd Inpt Glbl 1M Tokens",
+        "output": "GPT 5 Mini outpt Glbl 1M Tokens"
+      }
+    },
+    "gpt-6-luna": {
+      "input": 0.1,
+      "cached_input": 0.01,
+      "cache_write": 0.125,
+      "output": 0.5,
+      "meters": {
+        "input": "6-luna ShortCo Inp Std Gl 1M Tokens",
+        "cached_input": "6-luna ShortCo Cd Inp Std Gl 1M Tokens",
+        "output": "6-luna ShortCo Opt Std Gl 1M Tokens",
+        "cache_write": "6-luna ShortCo Cd Wr Std Gl 1M Tokens"
+      }
+    },
+    "gpt-5.4": {
+      "input": 2.5,
+      "cached_input": 0.25,
+      "cache_write": null,
+      "output": 15.0,
+      "meters": {
+        "input": "5.4 inp Gl 1M Tokens",
+        "cached_input": "5.4 cd inp Gl 1M Tokens",
+        "output": "5.4 opt Gl 1M Tokens"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.finops.env
+.env
+runs/
+.DS_Store
