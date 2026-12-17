@@ -45,6 +45,19 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
                   f"{quality['min_success_rate']:.0%}. Fix that before judging a swap by this floor."]
     lines += ["", "| Candidate | Verdict | Why |", "|---|---|---|"]
     lines += [f"| {n} | **{c['verdict']}** | {'; '.join(c['reasons'])} |" for n, c in d["candidates"].items()]
+    if manifest["grading"] == "judge+deterministic" and any(
+            abs(m["success_rate"] - m["keyword_only_success_rate"]) > 0.1 for m in metrics.values()):
+        lines += ["", "**The grader changes the picture.** The judge fails an answer that adds instructions no "
+                  "document supports. Keyword checks (facts present, source cited) do not look for that:", "",
+                  "| | " + " | ".join(names) + " |", "|---" * (len(names) + 1) + "|",
+                  "| With the judge | " + " | ".join(pct(metrics[n]["success_rate"]) for n in names) + " |",
+                  "| Keyword checks only | "
+                  + " | ".join(pct(metrics[n]["keyword_only_success_rate"]) for n in names) + " |", ""]
+        for name, c in d["candidates"].items():
+            low, high = c["keyword_only_interval"]
+            lines.append(f"- {name} against {baseline} by keywords only: {c['keyword_only_difference'] * 100:+.1f} "
+                         f"points (95% interval {low * 100:+.1f} to {high * 100:+.1f}).")
+        lines.append("\nDecide whether unsupported additions matter for your use before acting on either number.")
 
     lines += ["", "## Results", "", "| | " + " | ".join(names) + " |", "|---" * (len(names) + 1) + "|"]
 
@@ -53,6 +66,7 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
 
     row("Success rate", lambda m: pct(m["success_rate"]))
     row("Success rate if any unsupported detail fails", lambda m: pct(m["strict_success_rate"]))
+    row("Success rate by keyword checks only (no judge)", lambda m: pct(m["keyword_only_success_rate"]))
     row("95% interval (cases)", lambda m: f"{pct(m['success_interval'][0])} to {pct(m['success_interval'][1])}")
     row("Successful / attempted tasks", lambda m: f"{m['successes']:.0f} / {m['tasks']}")
     row("**Cost per successful task**", lambda m: f"**{money(m['cost_per_success'])}**")
@@ -90,7 +104,10 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
         lines.append("\n</details>")
 
     disagreements = sorted({c for n in names for c in metrics[n]["grader_disagreements"]})
-    lines += ["", "## Check these by hand", "",
+    lines += ["", "## Check these by hand", "", "Safety-critical cases with at least one failed trial:", ""]
+    lines += [f"- {n}: " + (", ".join(f"`{c}`" for c in metrics[n]["critical_failed_cases"]) or "none")
+              for n in names]
+    lines += ["",
               f"The judge and the keyword check disagreed on {len(disagreements)} answer cases"
               + (": " + ", ".join(f"`{c}`" for c in disagreements) if disagreements else ".")]
 
@@ -110,6 +127,9 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
         "- Retrieval is a local BM25 stand-in for Azure AI Search, identical for every model. Latency is measured "
         "from the machine running the test, not from the hosted agent.",
         f"- {d['dropped_pairs']} case-trials excluded because at least one model could not be graded.",
+        *[f"- {r['tasks']} tasks that ended `{r['outcome']}` were re-run after a harness fix "
+          f"(tool rounds raised to {r['max_tool_rounds']}); the first results are in `superseded.jsonl`."
+          for r in manifest.get("reruns", [])],
     ]
 
     retiring = ", ".join(f"{m['name']} ({m['version']}, retires {m['retires']})"

@@ -9,7 +9,7 @@ from pathlib import Path
 from . import pricing, propose, report, verify
 from .client import AzureResponsesClient
 from .records import read_jsonl, summarize
-from .runner import ConfigurationError, Runner
+from .runner import ConfigurationError, Runner, rerun
 from .simulate import SimulatedClient, demo
 from .workload import Workload
 
@@ -59,6 +59,16 @@ def cmd_run(args, workload):
                  "(new role assignments can take several minutes).")
     path = report.write(run_dir)
     print(f"Report: {path}")
+
+
+def cmd_rerun(args, workload):
+    endpoint = os.environ.get("FINOPS_ENDPOINT")
+    if not endpoint:
+        sys.exit("Set FINOPS_ENDPOINT (source .finops.env).")
+    runner = Runner(workload, AzureResponsesClient(endpoint, timeout=workload.run["timeout_s"]),
+                    pricing.PriceSheet.load(args.prices), Path(args.run_dir).parent, max_cost_usd=args.max_cost)
+    count = rerun(runner, Path(args.run_dir), args.outcome)
+    print(f"Re-ran {count} tasks, ${runner.spent:.2f}. Report: {report.write(Path(args.run_dir))}")
 
 
 def cmd_report(args, workload):
@@ -151,6 +161,10 @@ def main(argv=None) -> int:
     run.add_argument("--out", default=str(ROOT / "runs"))
     run.add_argument("--yes", action="store_true")
     sub.add_parser("report", help="re-render a run").add_argument("run_dir")
+    again = sub.add_parser("rerun", help="redo the tasks that ended a given way, after a harness fix")
+    again.add_argument("run_dir")
+    again.add_argument("--outcome", required=True, choices=["tool_loop_limit", "throttled", "error"])
+    again.add_argument("--max-cost", type=float, default=3.0)
     sub.add_parser("summarize", help="tokens, latency and cost by workflow and model").add_argument("log")
     check = sub.add_parser("verify", help="verified savings between two graded runs")
     for flag in ("--before", "--before-model", "--after", "--after-model"):

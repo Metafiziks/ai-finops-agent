@@ -10,7 +10,7 @@ from finops.decide import evaluate, verdict
 from finops.pricing import Usage
 from finops.records import LOG_PREFIX, read_jsonl, summarize
 from finops.report import render, write
-from finops.runner import ConfigurationError, Runner
+from finops.runner import ConfigurationError, Runner, rerun
 from finops.stats import paired_difference_ci, percentile, wilson
 
 
@@ -79,6 +79,19 @@ class Running(Temp):
         self.assertEqual(output["type"], "function_call_output")
         self.assertIn("conveyor_pm_manual.txt", output["output"])
         self.assertEqual(tasks[0]["input_tokens"], 1100)
+
+    def test_rerun_replaces_only_the_affected_tasks_and_keeps_the_originals(self):
+        wl = workload()
+        call = {"type": "function_call", "name": "search_knowledge_base", "call_id": "c", "arguments": "{}"}
+        looping = Scripted(ModelResponse([call], Usage(10, 0, 0, 1, 0)))
+        cases = [c for c in wl.cases if c["id"] == "oos-torque"]
+        run_dir = Runner(wl, looping, prices(), self.tmp, use_judge=False, trials=1, workers=1).run(
+            models=[wl.baseline], cases=cases)
+        fixed = Runner(wl, Scripted(message(wl.refusal_phrase)), prices(), self.tmp, use_judge=False)
+        self.assertEqual(rerun(fixed, run_dir, "tool_loop_limit"), 1)
+        (task,) = read_jsonl(run_dir / "tasks.jsonl")
+        self.assertTrue(task["passed"])
+        self.assertEqual(read_jsonl(run_dir / "superseded.jsonl")[0]["outcome"], "tool_loop_limit")
 
     def test_spend_cap_stops_the_run(self):
         run_dir = simulated_run(self.tmp)
@@ -189,6 +202,19 @@ class Client(unittest.TestCase):
         self.assertIs(sent["body"]["store"], False)
         self.assertEqual(response.usage, Usage(10, 4, 0, 7, 5))
         self.assertEqual(parse_usage(None), Usage())
+
+
+
+class CommittedEvidence(unittest.TestCase):
+    def test_measured_report_follows_from_its_raw_files(self):
+        run_dir = Path(__file__).resolve().parent.parent / "reports" / "measured-2026-12-17"
+        decision = evaluate(run_dir)
+        saved = json.loads((run_dir / "decision.json").read_text())
+        self.assertEqual(decision["mode"], "measured")
+        self.assertIsNone(decision["recommended"])
+        for name, candidate in decision["candidates"].items():
+            self.assertEqual(candidate["verdict"], saved["candidates"][name]["verdict"])
+        self.assertEqual(decision["models"]["gpt-5"]["successes"], saved["models"]["gpt-5"]["successes"])
 
 
 if __name__ == "__main__":

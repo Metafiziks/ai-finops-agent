@@ -77,8 +77,15 @@ The harness uses the agent's own instructions, documents, tool name and result f
 - it calls the Responses API directly, not the Foundry hosted runtime, so hosting overhead is not in the
   latency and memory is off;
 - latency is measured from the machine running the test, with several requests in flight. It can be far
-  higher than one request at a time: in testing, `gpt-6-luna` answered a single call in about 4 s and took
-  over a minute under 12 parallel tasks. `--workers 1 --limit 20` gives a low-load sample.
+  higher than one request at a time: `gpt-6-luna`'s p95 was 441 s with 8 parallel tasks and 17 s one at a
+  time. `--workers 1 --limit 24 --no-judge` gives a low-load sample.
+- a model may search up to 10 times per task.
+
+## How much the judge matters
+
+The judge is the only check for added content. When a model tends to embellish, judged and keyword-only
+success rates can differ by more than 20 points, as they did for `gpt-5` in the measured run. The report
+shows both when they differ by more than 10 points. Decide which failure you care about before acting.
 
 So compare models with each other; do not quote the absolute latency as the agent's.
 

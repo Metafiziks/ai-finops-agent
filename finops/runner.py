@@ -204,6 +204,39 @@ class Runner:
         return run_dir
 
 
+def rerun(runner: "Runner", run_dir: Path, outcome: str) -> int:
+    """Re-run only the tasks that ended a given way, after fixing what caused it in the harness.
+
+    Replaced rows are kept in superseded.jsonl and the rerun is recorded in the manifest.
+    """
+    run_dir = Path(run_dir)
+    manifest = json.loads((run_dir / "manifest.json").read_text())
+    if manifest["mode"] != ("simulated" if runner.client.simulated else "measured"):
+        raise ValueError("Cannot mix simulated and measured results")
+    rows = [json.loads(line) for line in (run_dir / "tasks.jsonl").read_text().splitlines()]
+    redo = [row for row in rows if row["outcome"] == outcome]
+    cases = {case["id"]: case for case in runner.workload.cases}
+    models = {model.name: model for model in runner.workload.models}
+    runner.run_id = manifest["run_id"]
+    runner.requests = JsonlWriter(run_dir / "requests.jsonl")
+    fresh = {}
+    for row in redo:
+        case = cases[row["case_id"]]
+        result = runner._grade(case, runner._answer(models[row["model"]], case, row["trial"]))
+        fresh[row["request_id"]] = result
+    superseded = JsonlWriter(run_dir / "superseded.jsonl")
+    for row in redo:
+        superseded.write(row)
+    (run_dir / "tasks.jsonl").write_text(
+        "".join(json.dumps(fresh.get(row["request_id"], row)) + "\n" for row in rows))
+    manifest.setdefault("reruns", []).append({
+        "outcome": outcome, "tasks": len(redo), "at": datetime.now(timezone.utc).isoformat(),
+        "max_tool_rounds": runner.settings["max_tool_rounds"], "spent_usd": round(runner.spent, 6)})
+    manifest["spent_usd"] = round(manifest.get("spent_usd", 0) + runner.spent, 6)
+    (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    return len(redo)
+
+
 def response_latency(response, started: float) -> float:
     """Wall clock, unless a simulated client supplies its own number."""
     simulated = getattr(response, "latency_ms", None)

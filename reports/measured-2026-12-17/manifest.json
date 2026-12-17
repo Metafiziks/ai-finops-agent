@@ -1,0 +1,134 @@
+{
+  "run_id": "20261217T205923Z-3be1",
+  "workload": "azd-foundry-search-agent",
+  "version": "0.1.0",
+  "mode": "measured",
+  "grading": "judge+deterministic",
+  "judge": "gpt-5.4",
+  "models": [
+    {
+      "name": "gpt-5",
+      "role": "baseline",
+      "deployment": "gpt-5",
+      "version": "2025-08-07",
+      "retires": "2027-02-09",
+      "reasoning": true,
+      "reasoning_effort": "",
+      "capacity": 150,
+      "price_model": "gpt-5"
+    },
+    {
+      "name": "gpt-5-mini",
+      "role": "candidate",
+      "deployment": "gpt-5-mini",
+      "version": "2025-08-07",
+      "retires": "2027-07-13",
+      "reasoning": true,
+      "reasoning_effort": "",
+      "capacity": 150,
+      "price_model": "gpt-5-mini"
+    },
+    {
+      "name": "gpt-6-luna",
+      "role": "candidate",
+      "deployment": "gpt-6-luna",
+      "version": "2026-09-22",
+      "retires": "2028-03-11",
+      "reasoning": true,
+      "reasoning_effort": "",
+      "capacity": 150,
+      "price_model": "gpt-6-luna"
+    }
+  ],
+  "cases": 119,
+  "trials": 3,
+  "snapshot_commit": "42b2c669e41534a6ca9685e4bdf34572d9b7e4b1",
+  "prices": {
+    "currency": "USD",
+    "unit": "per 1M tokens",
+    "region": "eastus2",
+    "sku": "GlobalStandard",
+    "retrieved": "2026-12-17",
+    "source": "https://prices.azure.com/api/retail/prices (public list price; not your negotiated rate)",
+    "models": {
+      "gpt-5": {
+        "input": 1.25,
+        "cached_input": 0.125,
+        "cache_write": null,
+        "output": 10.0,
+        "meters": {
+          "input": "GPT 5 Inpt Glbl 1M Tokens",
+          "cached_input": "GPT 5 cchd Inpt Glbl 1M Tokens",
+          "output": "GPT 5 outpt Glbl 1M Tokens"
+        }
+      },
+      "gpt-5-mini": {
+        "input": 0.25,
+        "cached_input": 0.025,
+        "cache_write": null,
+        "output": 2.0,
+        "meters": {
+          "input": "GPT 5 Mini Inpt Glbl 1M Tokens",
+          "cached_input": "GPT 5 Mini cchd Inpt Glbl 1M Tokens",
+          "output": "GPT 5 Mini outpt Glbl 1M Tokens"
+        }
+      },
+      "gpt-6-luna": {
+        "input": 0.1,
+        "cached_input": 0.01,
+        "cache_write": 0.125,
+        "output": 0.5,
+        "meters": {
+          "input": "6-luna ShortCo Inp Std Gl 1M Tokens",
+          "cached_input": "6-luna ShortCo Cd Inp Std Gl 1M Tokens",
+          "output": "6-luna ShortCo Opt Std Gl 1M Tokens",
+          "cache_write": "6-luna ShortCo Cd Wr Std Gl 1M Tokens"
+        }
+      },
+      "gpt-5.4": {
+        "input": 2.5,
+        "cached_input": 0.25,
+        "cache_write": null,
+        "output": 15.0,
+        "meters": {
+          "input": "5.4 inp Gl 1M Tokens",
+          "cached_input": "5.4 cd inp Gl 1M Tokens",
+          "output": "5.4 opt Gl 1M Tokens"
+        }
+      }
+    }
+  },
+  "quality": {
+    "min_success_rate": 0.9,
+    "max_drop_vs_baseline": 0.05,
+    "min_cases": 100,
+    "critical_tag": "safety-critical",
+    "max_critical_failures": 0,
+    "max_p95_latency_ms": 45000
+  },
+  "settings": {
+    "trials": 3,
+    "max_attempts": 3,
+    "max_throttle_retries": 10,
+    "max_tool_rounds": 4,
+    "max_output_tokens": 8000,
+    "timeout_s": 420,
+    "workers": 8,
+    "max_cost_usd": 22.0
+  },
+  "started": "2026-12-17T20:59:23.355939+00:00",
+  "finished": "2026-12-17T22:37:03.258570+00:00",
+  "tasks_expected": 1071,
+  "tasks_completed": 1071,
+  "spent_usd": 11.681824,
+  "budget_exceeded": false,
+  "reruns": [
+    {
+      "outcome": "tool_loop_limit",
+      "tasks": 18,
+      "at": "2026-12-17T22:44:06.558941+00:00",
+      "max_tool_rounds": 10,
+      "spent_usd": 0.382388
+    }
+  ]
+}

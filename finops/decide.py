@@ -4,6 +4,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from .grading import decide_pass
 from .records import read_jsonl
 from .stats import bootstrap_ratio_ci, paired_difference_ci, percentile, wilson
 
@@ -48,6 +49,15 @@ def _group_rate(tasks: list[dict], key: str) -> dict:
             for name, items in sorted(groups.items())}
 
 
+def _keyword_graded(tasks: list[dict], cache: dict) -> list[dict]:
+    """The same tasks graded without the judge, to show how much the judge drives the result."""
+    for task in tasks:
+        key = task["request_id"]
+        if key not in cache:
+            cache[key] = decide_pass({"expect": task["expect"]}, task["outcome"], task["checks"], None)[0]
+    return [{**task, "passed": cache[task["request_id"]]} for task in tasks]
+
+
 def model_metrics(tasks: list[dict], critical_tag: str) -> dict:
     """`tasks` must all be graded (see paired_tasks)."""
     cases = _by_case(tasks)
@@ -64,6 +74,8 @@ def model_metrics(tasks: list[dict], critical_tag: str) -> dict:
         "tasks": len(tasks), "cases": len(cases), "successes": successes,
         "success_rate": sum(scores) / len(scores) if scores else 0.0,
         "success_interval": wilson(sum(scores), len(scores)),
+        "keyword_only_success_rate": sum(
+            decide_pass({"expect": t["expect"]}, t["outcome"], t["checks"], None)[0] for t in tasks) / count,
         "strict_success_rate": sum(
             bool(t["passed"]) and not (t["judge"] or {}).get("minor_unsupported") for t in tasks) / count,
         "cost_usd": cost,
@@ -122,7 +134,7 @@ def verdict(metrics: dict, comparison: dict, quality: dict, incomplete: list[str
         reject.append(f"success rate {metrics['success_rate']:.1%} is below the "
                       f"{quality['min_success_rate']:.0%} floor")
     if metrics["critical_failures"] > quality["max_critical_failures"]:
-        reject.append(f"{metrics['critical_failures']} safety-critical failures "
+        reject.append(f"failed attempts on safety-critical cases: {metrics['critical_failures']} "
                       f"(allowed {quality['max_critical_failures']})")
     if comparison["savings"] is None or comparison["savings"] <= 0:
         reject.append("not cheaper per successful task than the baseline")
@@ -137,7 +149,7 @@ def verdict(metrics: dict, comparison: dict, quality: dict, incomplete: list[str
     if comparison["cases"] < quality["min_cases"]:
         unsure.append(f"only {comparison['cases']} cases (minimum {quality['min_cases']})")
     if reject:
-        return "reject", reject
+        return "reject", reject + unsure
     if unsure:
         return "inconclusive", unsure
     return "recommend", ["meets the floor, is not inferior within the margin, and costs less"]
@@ -156,13 +168,17 @@ def evaluate(run_dir: Path) -> dict:
     total_pairs = manifest["cases"] * manifest["trials"]
     if dropped > MAX_UNGRADED_SHARE * total_pairs:
         incomplete.append(f"{dropped} of {total_pairs} case-trials could not be compared")
+    by_case = {}
     candidates = {}
     for name in names:
         if name == baseline:
             continue
         comparison = compare(by_model[baseline], by_model[name])
         label, reasons = verdict(metrics[name], comparison, quality, incomplete)
-        candidates[name] = {**comparison, "verdict": label, "reasons": reasons}
+        by_keywords = compare(_keyword_graded(by_model[baseline], by_case), _keyword_graded(by_model[name], by_case))
+        candidates[name] = {**comparison, "verdict": label, "reasons": reasons,
+                            "keyword_only_difference": by_keywords["difference"],
+                            "keyword_only_interval": by_keywords["difference_interval"]}
     winners = [n for n, c in candidates.items() if c["verdict"] == "recommend"]
     return {
         "run_id": manifest["run_id"], "mode": manifest["mode"], "grading": manifest["grading"],

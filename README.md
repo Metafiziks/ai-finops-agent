@@ -28,6 +28,29 @@ The first workload is the [azd-foundry-search-agent](https://github.com/Metafizi
 template. It matters now: that template defaults to `gpt-5` (2025-08-07), which Azure lists as retiring on
 **2027-02-09** in `eastus2`, so its users have to pick another model anyway.
 
+## Measured result (2026-12-17)
+
+**Keep `gpt-5` for now.** Neither candidate passed. `gpt-6-luna` came close and is far cheaper.
+
+| | gpt-5 (baseline) | gpt-5-mini | gpt-6-luna |
+|---|---|---|---|
+| Success rate, judged | 73.1% | 51.3% | 95.0% |
+| Success rate, keyword checks only | 96.6% | 82.1% | 95.0% |
+| Cost per 1,000 successful tasks | $22.06 | $5.62 | $0.42 |
+| Failed attempts on safety-critical cases (of 42) | 17 | 34 | 1 |
+| Verdict | | reject | reject |
+
+- **The grader changes the picture.** The judge fails answers that add instructions no document supports,
+  which `gpt-5` often does. On keyword checks alone, `gpt-6-luna` is 1.7 points below `gpt-5`
+  (95% interval -6.0 to +2.7): still not proven as good.
+- **The baseline misses the 90% floor too**, on the judged measure.
+- `gpt-6-luna` failed one safety-critical attempt, and had hung requests under load (one at a time its p95
+  was 17 s).
+- These are estimates on a test set, not verified savings, and no pull request was proposed.
+
+[Full report](reports/measured-2026-12-17/report.md) and [notes on how it was run](reports/measured-2026-12-17/NOTES.md),
+including what was changed after the smoke tests.
+
 ## Try it offline (no cloud, no cost)
 
 Needs Python 3.11 or newer. No packages to install.
@@ -40,8 +63,8 @@ python3 -m unittest discover -s tests
 python3 -m finops run --simulate
 ```
 
-Simulated runs use made-up models (`sim-large`, `sim-medium`, `sim-small`) and made-up numbers. See the
-[illustrative sample report](reports/sample-report-illustrative.md). **It is not a measurement.**
+Simulated runs use made-up models (`sim-large`, `sim-medium`, `sim-small`) and made-up numbers, and their
+reports say so at the top. **They are not measurements.**
 
 ## Measure real models
 
@@ -63,8 +86,9 @@ scripts/teardown.sh
 - `setup.sh` creates one resource group, one Azure AI account with keys disabled, and four pay-per-token
   deployments (`gpt-5` baseline, `gpt-5-mini` and `gpt-6-luna` candidates, `gpt-5.4` judge). It lists them
   and asks first. Nothing bills while idle.
-- A full run is 1,071 tasks plus grading. Expect roughly 30 to 60 minutes and **about $15 to $20** of
-  tokens, mostly the judge. This is an estimate from list prices; the run stops at `max_cost_usd` ($25).
+- A full run is 1,071 tasks plus grading. The measured one took 100 minutes and about **$12** of tokens at
+  list price, a third to a half of it the judge. The run stops at `max_cost_usd` ($25).
+- Creating the Azure AI account took over 10 minutes once; `setup.sh` just waits.
 - `scripts/run.sh --limit 10 --trials 1` is a cheap smoke test.
 - Results land in `runs/<id>/`: `report.md`, `decision.json`, `tasks.jsonl`, `requests.jsonl`.
 
