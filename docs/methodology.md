@@ -51,8 +51,8 @@ mistake can therefore block a good model. The failed cases are listed so a perso
   computed over **cases** (119), using each case's share of successful trials.
 - The difference interval is a paired interval over the same cases with an Agresti-Min style adjustment
   (one pseudo-case favouring each side), so "no disagreements" never reads as certainty.
-- With 119 cases the difference is known to roughly **±3 points** when the two models rarely disagree and
-  **±5 points or more** when they disagree on a tenth of the cases or more. A candidate that is truly equal
+- With 119 cases the difference is known to roughly **±2 to 3 points** when the two models rarely disagree,
+  and about **±6 points** when they give opposite results on a tenth of the cases. A candidate that is truly equal
   to the baseline can easily come out *inconclusive*. To narrow the interval, add cases; adding trials
   helps much less.
 - The savings interval is a bootstrap over cases.
