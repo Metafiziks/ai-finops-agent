@@ -89,11 +89,17 @@ shows both when they differ by more than 10 points. Decide which failure you car
 
 So compare models with each other; do not quote the absolute latency as the agent's.
 
+## Comparing prompts
+
+`--instructions` tests another prompt on the same cases, and `compare` sets two runs side by side. A prompt
+written after reading the failures of a case set will look better on that set than on new questions.
+
 ## Verified savings
 
 A saving is **verified** only when all of the following are true. `python3 -m finops verify` checks them.
 
-1. **Same traffic**: the before and after runs contain the same set of requests.
+1. **Same traffic**: the before and after runs contain the same set of requests, and they are real requests
+   (`request_source = "production-sample"`). A replay of authored test cases is an estimate.
 2. **Before and after, both measured**: not simulated.
 3. **Quality at or above baseline**: the success rate after is not lower than before, graded the same way,
    and safety-critical failures did not rise.

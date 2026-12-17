@@ -177,6 +177,8 @@ class Runner:
             "judge": self.judge.name if self.judge else None,
             "models": [asdict(m) for m in models], "cases": len(cases), "trials": self.settings["trials"],
             "snapshot_commit": self.workload.config.get("snapshot_commit"),
+            "request_source": self.workload.config.get("request_source", "authored"),
+            "prompt": self.workload.prompt_label, "instructions": self.workload.instructions,
             "prices": self.prices.data, "quality": self.workload.quality,
             "settings": self.settings, "started": datetime.now(timezone.utc).isoformat(),
         }
@@ -213,6 +215,8 @@ def rerun(runner: "Runner", run_dir: Path, outcome: str) -> int:
     manifest = json.loads((run_dir / "manifest.json").read_text())
     if manifest["mode"] != ("simulated" if runner.client.simulated else "measured"):
         raise ValueError("Cannot mix simulated and measured results")
+    if manifest.get("instructions", runner.workload.instructions) != runner.workload.instructions:
+        raise ValueError("This run used a different prompt; pass the same --instructions")
     rows = [json.loads(line) for line in (run_dir / "tasks.jsonl").read_text().splitlines()]
     redo = [row for row in rows if row["outcome"] == outcome]
     cases = {case["id"]: case for case in runner.workload.cases}

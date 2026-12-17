@@ -50,7 +50,9 @@ class Workload:
         self.name = config["name"]
         self.refusal_phrase = config["refusal_phrase"]
         snapshot = root / config["snapshot"]
-        self.instructions = (snapshot / "instructions.txt").read_text()
+        self.snapshot_instructions = (snapshot / "instructions.txt").read_text()
+        self.instructions = self.snapshot_instructions
+        self.prompt_label = "snapshot"
         docs_dir = snapshot / "docs"
         self.documents = [
             Document(p.relative_to(docs_dir).as_posix(), p.read_text())
@@ -85,6 +87,11 @@ class Workload:
     def judge(self) -> ModelSpec | None:
         judges = self.by_role("judge")
         return judges[0] if judges else None
+
+    def use_instructions(self, path: str | Path) -> None:
+        """Test a different prompt against the same cases."""
+        self.instructions = Path(path).read_text()
+        self.prompt_label = Path(path).stem
 
     def tool_schema(self) -> dict:
         tool = self.config["tool"]

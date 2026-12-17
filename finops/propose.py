@@ -10,6 +10,10 @@ from .decide import load_run
 from .report import money, pct
 
 
+PROMPT_NOTE = (" **It also changes the agent's instructions** (see the diff). Both models below were "
+               "measured with the new instructions, so merge the two together or re-measure.")
+
+
 class NotProposable(RuntimeError):
     pass
 
@@ -36,6 +40,15 @@ def build(run_dir: Path, workload, repo_path: Path) -> dict:
         if text.count(edit["find"]) != 1:
             raise NotProposable(f"{file}: expected exactly one {edit['find']!r}; the target repo has changed")
         updated[file] = text.replace(edit["find"], replacement)
+    prompt = manifest.get("instructions", workload.snapshot_instructions)
+    prompt_changed = prompt != workload.snapshot_instructions
+    if prompt_changed:  # the evidence is for this model with this prompt, so both change together
+        file = workload.target["prompt_file"]
+        originals.setdefault(file, (Path(repo_path) / file).read_text())
+        text = updated.get(file, originals[file])
+        if text.count(workload.snapshot_instructions) != 1:
+            raise NotProposable(f"{file}: the prompt no longer matches the snapshot; refresh it and re-run")
+        updated[file] = text.replace(workload.snapshot_instructions, prompt)
     patch = "".join(
         line for file in updated for line in difflib.unified_diff(
             originals[file].splitlines(True), updated[file].splitlines(True), f"a/{file}", f"b/{file}"))
@@ -44,17 +57,17 @@ def build(run_dir: Path, workload, repo_path: Path) -> dict:
     return {"model": name, "patch": patch, "updated": updated,
             "title": f"Switch default model from {decision['baseline']} to {name}",
             "branch": f"finops/{name}-{manifest['run_id']}".lower(),
-            "body": body(manifest, decision, name)}
+            "body": body(manifest, decision, name, prompt_changed)}
 
 
-def body(manifest: dict, decision: dict, name: str) -> str:
+def body(manifest: dict, decision: dict, name: str, prompt_changed: bool = False) -> str:
     baseline = decision["baseline"]
     b, c = decision["models"][baseline], decision["models"][name]
     comparison = decision["candidates"][name]
     low, high = comparison["difference_interval"]
     return f"""Proposed by ai-finops-agent. **A person decides; nothing here merges or deploys itself.**
 
-Change the default chat model from `{baseline}` to `{name}`.
+Change the default chat model from `{baseline}` to `{name}`.{PROMPT_NOTE if prompt_changed else ""}
 
 | | {baseline} | {name} |
 |---|---|---|

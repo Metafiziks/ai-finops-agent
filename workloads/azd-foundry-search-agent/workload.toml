@@ -1,6 +1,7 @@
 # The first workload: the Metafiziks/azd-foundry-search-agent Azure template.
 name = "azd-foundry-search-agent"
 cases = "cases.jsonl"
+request_source = "authored"      # "production-sample" once the cases are real, graded requests
 snapshot = "snapshot"            # copy of the agent's prompt and documents
 snapshot_commit = "42b2c669e41534a6ca9685e4bdf34572d9b7e4b1"
 refusal_phrase = "I could not find information about that in the available documents."
@@ -65,6 +66,7 @@ max_cost_usd = 25.0              # workload + judge; the run stops when exceeded
 repo = "Metafiziks/azd-foundry-search-agent"
 base = "main"
 local_path = "../azd-foundry-search-agent"
+prompt_file = "src/agent/main.py"
 
 [[target.edit]]
 file = "scripts/postprovision.sh"

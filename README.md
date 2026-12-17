@@ -92,6 +92,18 @@ scripts/teardown.sh
 - `scripts/run.sh --limit 10 --trials 1` is a cheap smoke test.
 - Results land in `runs/<id>/`: `report.md`, `decision.json`, `tasks.jsonl`, `requests.jsonl`.
 
+## Test a different prompt
+
+```bash
+scripts/run.sh --instructions workloads/azd-foundry-search-agent/variants/grounded.txt
+```
+
+```bash
+python3 -m finops compare reports/measured-2026-12-17 runs/<id>
+```
+
+A proposal from such a run changes the prompt and the model together, because that is what was measured.
+
 ## Propose the change
 
 ```bash
@@ -109,7 +121,9 @@ python3 -m finops verify --before runs/<a> --before-model gpt-5 --after runs/<b>
 ```
 
 Savings are **verified** only with the same requests before and after, both measured, quality at or above
-the baseline, and a lower cost per successful task. Details in [docs/methodology.md](docs/methodology.md),
+the baseline, and a lower cost per successful task. The requests must be real ones: set
+`request_source = "production-sample"` once the cases are sampled from your traffic and graded. The bundled
+cases are written by hand, so `verify` refuses them. Details in [docs/methodology.md](docs/methodology.md),
 with the success criterion, quality floor and how much confidence 119 cases can give.
 
 ## Token logging for the running agent

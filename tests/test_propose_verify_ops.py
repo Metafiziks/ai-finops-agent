@@ -64,6 +64,19 @@ class Propose(Temp):
         patch.write_text(proposal["patch"])
         subprocess.run(["git", "apply", "--check", str(patch)], cwd=AGENT_REPO, check=True)
 
+    def test_a_new_prompt_is_proposed_together_with_the_model(self):
+        wl = workload()
+        (self.repo / "src/agent").mkdir(parents=True)
+        source = 'INSTRUCTIONS = """' + wl.snapshot_instructions + '"""\n'
+        (self.repo / "src/agent/main.py").write_text(source)
+        run_dir = self.run_dir(mode="measured")
+        manifest = json.loads((run_dir / "manifest.json").read_text())
+        manifest["instructions"] = wl.snapshot_instructions + "Only use the documents.\n"
+        (run_dir / "manifest.json").write_text(json.dumps(manifest))
+        proposal = propose.build(run_dir, wl, self.repo)
+        self.assertIn("+Only use the documents.", proposal["patch"])
+        self.assertIn("also changes the agent's instructions", proposal["body"])
+
     def test_no_push_without_permission(self):
         calls = []
 
@@ -82,10 +95,14 @@ class Propose(Temp):
 
 
 class Verify(Temp):
-    def pair(self, after_rates=PERFECT, mode="measured", after_cases=None):
+    def pair(self, after_rates=PERFECT, mode="measured", after_cases=None, source="production-sample"):
         cases = workload().cases[:20]
         before = simulated_run(self.tmp, cases=cases, mode=mode)
         after = simulated_run(self.tmp, error_rates=after_rates, cases=after_cases or cases, mode=mode)
+        for run_dir in (before, after):  # tests only: pretend the cases are sampled traffic
+            manifest = json.loads((run_dir / "manifest.json").read_text())
+            manifest["request_source"] = source
+            (run_dir / "manifest.json").write_text(json.dumps(manifest))
         return verify(before, "gpt-5", after, "gpt-5-mini", prices())
 
     def test_same_traffic_cheaper_and_no_worse_is_verified(self):
@@ -101,6 +118,11 @@ class Verify(Temp):
     def test_different_traffic_is_not_compared(self):
         result = self.pair(after_cases=workload().cases[20:40])
         self.assertIn("not the same traffic", " ".join(result["failures"]))
+
+    def test_authored_cases_are_not_traffic(self):
+        result = self.pair(source="authored")
+        self.assertFalse(result["verified"])
+        self.assertIn("not your traffic", result["failures"][0])
 
     def test_simulated_numbers_are_never_verified(self):
         self.assertFalse(self.pair(mode=None)["verified"])

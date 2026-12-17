@@ -25,6 +25,9 @@ def verify(before_dir, before_model, after_dir, after_model, prices: PriceSheet,
     if any(load_run(d)[0]["mode"] != "measured" for d in (before_dir, after_dir)):
         return {"verified": False, "failures": ["both sides must be measured, not simulated"],
                 "verified_savings_usd": None}
+    if any(load_run(d)[0].get("request_source") != "production-sample" for d in (before_dir, after_dir)):
+        return {"verified": False, "verified_savings_usd": None, "failures": [
+            "these are authored test cases, not your traffic: the difference is an estimate"]}
     before_manifest, before = _side(before_dir, before_model, prices)
     after_manifest, after = _side(after_dir, after_model, prices)
     failures = []

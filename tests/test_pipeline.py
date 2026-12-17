@@ -5,6 +5,7 @@ from pathlib import Path
 
 from helpers import PERFECT, prices, simulated_run, workload
 
+from finops import compare_runs
 from finops.client import AzureResponsesClient, ModelError, ModelResponse, check_endpoint, parse_usage
 from finops.decide import evaluate, verdict
 from finops.pricing import Usage
@@ -142,6 +143,13 @@ class Deciding(Temp):
         metrics = {"success_rate": 0.99, "critical_failures": 1}
         comparison = {"difference_interval": (-0.01, 0.01), "savings": 0.8, "cases": 119}
         self.assertEqual(verdict(metrics, comparison, quality, [])[0], "reject")
+
+    def test_two_runs_over_the_same_cases_can_be_compared(self):
+        first = simulated_run(self.tmp, {**PERFECT, "gpt-5": 0.4})
+        second = simulated_run(self.tmp, PERFECT)
+        text = compare_runs.render(first, second)
+        self.assertIn("## Against what runs today", text)
+        self.assertIn("-> 100.0%", text)
 
     def test_report_marks_simulated_runs(self):
         run_dir = simulated_run(self.tmp)

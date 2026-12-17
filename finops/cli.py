@@ -6,7 +6,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import pricing, propose, report, verify
+from . import compare_runs, pricing, propose, report, verify
 from .client import AzureResponsesClient
 from .records import read_jsonl, summarize
 from .runner import ConfigurationError, Runner, rerun
@@ -38,6 +38,8 @@ def cmd_run(args, workload):
         client = AzureResponsesClient(endpoint, timeout=workload.run["timeout_s"])
     runner = Runner(workload, client, prices, Path(args.out), use_judge=not args.no_judge, trials=args.trials,
                     workers=1 if args.simulate else args.workers, max_cost_usd=args.max_cost)
+    if args.instructions:
+        workload.use_instructions(args.instructions)
     cases = workload.cases
     if args.limit:  # spread across the set, so a smoke test sees refusals and safety cases too
         cases = [cases[i * len(cases) // args.limit] for i in range(min(args.limit, len(cases)))]
@@ -73,6 +75,10 @@ def cmd_rerun(args, workload):
 
 def cmd_report(args, workload):
     print(f"Report: {report.write(Path(args.run_dir))}")
+
+
+def cmd_compare(args, workload):
+    print(compare_runs.render(Path(args.before), Path(args.after)), end="")
 
 
 def cmd_summarize(args, workload):
@@ -158,6 +164,7 @@ def main(argv=None) -> int:
     run.add_argument("--max-cost", type=float)
     run.add_argument("--limit", type=int, help="N cases spread across the set (smoke test)")
     run.add_argument("--no-judge", action="store_true")
+    run.add_argument("--instructions", help="a prompt file to test instead of the agent's own")
     run.add_argument("--out", default=str(ROOT / "runs"))
     run.add_argument("--yes", action="store_true")
     sub.add_parser("report", help="re-render a run").add_argument("run_dir")
@@ -165,6 +172,9 @@ def main(argv=None) -> int:
     again.add_argument("run_dir")
     again.add_argument("--outcome", required=True, choices=["tool_loop_limit", "throttled", "error"])
     again.add_argument("--max-cost", type=float, default=3.0)
+    two = sub.add_parser("compare", help="two runs over the same cases, e.g. two prompts")
+    two.add_argument("before")
+    two.add_argument("after")
     sub.add_parser("summarize", help="tokens, latency and cost by workflow and model").add_argument("log")
     check = sub.add_parser("verify", help="verified savings between two graded runs")
     for flag in ("--before", "--before-model", "--after", "--after-model"):
