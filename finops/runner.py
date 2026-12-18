@@ -178,6 +178,7 @@ class Runner:
             "models": [asdict(m) for m in models], "cases": len(cases), "trials": self.settings["trials"],
             "snapshot_commit": self.workload.config.get("snapshot_commit"),
             "request_source": self.workload.config.get("request_source", "authored"),
+            "case_set": getattr(self.workload, "cases_label", "cases"),
             "prompt": self.workload.prompt_label, "instructions": self.workload.instructions,
             "prices": self.prices.data, "quality": self.workload.quality,
             "settings": self.settings, "started": datetime.now(timezone.utc).isoformat(),

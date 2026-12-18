@@ -11,7 +11,7 @@ from .client import AzureResponsesClient
 from .records import read_jsonl, summarize
 from .runner import ConfigurationError, Runner, rerun
 from .simulate import SimulatedClient, demo
-from .workload import Workload
+from .workload import Workload, load_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_WORKLOAD = ROOT / "workloads" / "azd-foundry-search-agent"
@@ -40,10 +40,18 @@ def cmd_run(args, workload):
                     workers=1 if args.simulate else args.workers, max_cost_usd=args.max_cost)
     if args.instructions:
         workload.use_instructions(args.instructions)
+    if args.cases:
+        workload.cases = load_cases(Path(args.cases))
+        workload.cases_label = Path(args.cases).stem
     cases = workload.cases
     if args.limit:  # spread across the set, so a smoke test sees refusals and safety cases too
         cases = [cases[i * len(cases) // args.limit] for i in range(min(args.limit, len(cases)))]
     models = [workload.baseline, *workload.by_role("candidate")]
+    if args.models:
+        wanted = args.models.split(",")
+        models = [m for m in models if m.name in wanted]
+        if workload.baseline not in models or len(models) != len(wanted):
+            sys.exit("--models must name the baseline and known candidates")
     print(f"Run {runner.run_id}: {len(cases)} cases x {runner.settings['trials']} trials x "
           f"{len(models)} models, spend cap ${runner.settings['max_cost_usd']:.2f}"
           + (" [SIMULATED, nothing is billed]" if args.simulate else ""), flush=True)
@@ -164,6 +172,8 @@ def main(argv=None) -> int:
     run.add_argument("--max-cost", type=float)
     run.add_argument("--limit", type=int, help="N cases spread across the set (smoke test)")
     run.add_argument("--no-judge", action="store_true")
+    run.add_argument("--cases", help="a different case file, e.g. questions held out from tuning")
+    run.add_argument("--models", help="comma-separated; must include the baseline")
     run.add_argument("--instructions", help="a prompt file to test instead of the agent's own")
     run.add_argument("--out", default=str(ROOT / "runs"))
     run.add_argument("--yes", action="store_true")

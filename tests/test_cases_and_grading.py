@@ -2,6 +2,7 @@ import unittest
 
 from helpers import workload
 
+from finops.workload import load_cases
 from finops.grading import decide_pass, deterministic_checks, judge_prompt, parse_verdict
 
 
@@ -15,6 +16,20 @@ class CaseSet(unittest.TestCase):
         self.assertGreaterEqual(sum(c["expect"] == "refuse" for c in cases), 25)
         self.assertGreaterEqual(sum(c["difficulty"] == "hard" for c in cases), 40)
         self.assertGreaterEqual(sum("safety-critical" in c["tags"] for c in cases), 10)
+
+    def test_held_out_questions_are_new_and_well_formed(self):
+        held_out = load_cases(self.wl.root / "holdout.jsonl")
+        self.assertGreaterEqual(len(held_out), 50)
+        tuned_on = {c["question"].lower() for c in self.wl.cases}
+        names = {d.name for d in self.wl.documents}
+        for case in held_out:
+            self.assertNotIn(case["question"].lower(), tuned_on, case["id"])
+            self.assertLessEqual(set(case["sources"]), names, case["id"])
+            if case["expect"] == "answer":
+                checks = deterministic_checks(case, case["reference"], self.wl.refusal_phrase)
+                self.assertEqual(checks["facts_matched"], checks["facts_total"], case["id"])
+            for source in case["sources"]:
+                self.assertIn(source, self.wl.search(case["question"]), case["id"])
 
     def test_sources_exist(self):
         names = {d.name for d in self.wl.documents}
