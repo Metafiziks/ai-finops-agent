@@ -225,5 +225,20 @@ class CommittedEvidence(unittest.TestCase):
         self.assertEqual(decision["models"]["gpt-5"]["successes"], saved["models"]["gpt-5"]["successes"])
 
 
+
+class Diagrams(unittest.TestCase):
+    def test_committed_diagrams_match_the_evidence_and_are_well_formed(self):
+        import subprocess
+        import sys
+        import xml.dom.minidom
+
+        root = Path(__file__).resolve().parent.parent
+        result = subprocess.run([sys.executable, str(root / "scripts/make_diagrams.py"), "--check"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        for svg in (root / "docs/images").glob("*.svg"):
+            xml.dom.minidom.parse(str(svg))
+
+
 if __name__ == "__main__":
     unittest.main()

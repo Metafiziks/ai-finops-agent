@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="t d">
+<title id="t">When a cheaper model is recommended</title>
+<desc id="d">Six conditions must all hold for a recommendation. If the data cannot tell, the answer is inconclusive. Clearly failing the floor, the safety rule or the cost test is a reject.</desc>
+<style>
+  :root { --bg:#ffffff; --card:#f5f6f8; --line:#d8dce2; --grid:#e7e9ed; --t1:#191919; --t2:#5a5f68;
+          --s1:#257de0; --s2:#f47230; --s3:#00b894; --good:#0a8f1f; --warn:#c98a00; --crit:#d23536;
+          --good-bg:#e5f5e8; --warn-bg:#fdf1d4; --crit-bg:#fbe4e4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#191919; --card:#232323; --line:#3b3b3b; --grid:#2d2d2d; --t1:#efefef; --t2:#a6a6a6;
+            --s1:#338ced; --s2:#e76624; --s3:#00a888; --good:#0aac23; --warn:#fbb315; --crit:#eb6263;
+            --good-bg:#16301b; --warn-bg:#3a2e0d; --crit-bg:#3b1c1c; }
+  }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--t1); }
+  .bg { fill: var(--bg); stroke: var(--line); }
+  .card { fill: var(--card); stroke: var(--line); }
+  .t2 { fill: var(--t2); }
+  .b { font-weight: 600; }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--line); stroke-width: 1; }
+  .ref { stroke: var(--t2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .arrow { stroke: var(--t2); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .arrowhead { fill: var(--t2); }
+  .s1 { fill: var(--s1); } .s2 { fill: var(--s2); } .s3 { fill: var(--s3); }
+  .good { fill: var(--good); } .warn { fill: var(--warn); } .crit { fill: var(--crit); }
+  .good-bg { fill: var(--good-bg); } .warn-bg { fill: var(--warn-bg); } .crit-bg { fill: var(--crit-bg); }
+  .tint { fill-opacity: .5; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<rect x=".5" y=".5" width="1199" height="619" rx="16" class="bg"/>
+<text x="48.0" y="66.0" font-size="28" text-anchor="start" class="b" >When is a cheaper model recommended?</text>
+<text x="48.0" y="96.0" font-size="16" text-anchor="start" class="t2" >Only if all six hold. When the data can't tell, the answer is never yes.</text>
+<rect x="48.0" y="132.0" width="700.0" height="64.0" rx="12" class="card" />
+<circle cx="82.0" cy="164.0" r="15" class="s1"/>
+<text x="82.0" y="169.5" font-size="16" text-anchor="middle" class="b" style="fill:#fff">1</text>
+<text x="114.0" y="160.0" font-size="17" text-anchor="start" class="b" >Good enough on its own</text>
+<text x="114.0" y="181.0" font-size="14" text-anchor="start" class="t2" >at least 90% of tasks succeed</text>
+<rect x="48.0" y="204.0" width="700.0" height="64.0" rx="12" class="card" />
+<circle cx="82.0" cy="236.0" r="15" class="s1"/>
+<text x="82.0" y="241.5" font-size="16" text-anchor="middle" class="b" style="fill:#fff">2</text>
+<text x="114.0" y="232.0" font-size="17" text-anchor="start" class="b" >Not worse than today's model</text>
+<text x="114.0" y="253.0" font-size="14" text-anchor="start" class="t2" >no more than 5 points lower, 95% interval</text>
+<rect x="48.0" y="276.0" width="700.0" height="64.0" rx="12" class="card" />
+<circle cx="82.0" cy="308.0" r="15" class="s1"/>
+<text x="82.0" y="313.5" font-size="16" text-anchor="middle" class="b" style="fill:#fff">3</text>
+<text x="114.0" y="304.0" font-size="17" text-anchor="start" class="b" >Safe where it matters</text>
+<text x="114.0" y="325.0" font-size="14" text-anchor="start" class="t2" >0 failed attempts on safety-critical cases</text>
+<rect x="48.0" y="348.0" width="700.0" height="64.0" rx="12" class="card" />
+<circle cx="82.0" cy="380.0" r="15" class="s1"/>
+<text x="82.0" y="385.5" font-size="16" text-anchor="middle" class="b" style="fill:#fff">4</text>
+<text x="114.0" y="376.0" font-size="17" text-anchor="start" class="b" >Actually cheaper</text>
+<text x="114.0" y="397.0" font-size="14" text-anchor="start" class="t2" >lower cost per successful task</text>
+<rect x="48.0" y="420.0" width="700.0" height="64.0" rx="12" class="card" />
+<circle cx="82.0" cy="452.0" r="15" class="s1"/>
+<text x="82.0" y="457.5" font-size="16" text-anchor="middle" class="b" style="fill:#fff">5</text>
+<text x="114.0" y="448.0" font-size="17" text-anchor="start" class="b" >Fast enough</text>
+<text x="114.0" y="469.0" font-size="14" text-anchor="start" class="t2" >slowest 5% of tasks within 45 s</text>
+<rect x="48.0" y="492.0" width="700.0" height="64.0" rx="12" class="card" />
+<circle cx="82.0" cy="524.0" r="15" class="s1"/>
+<text x="82.0" y="529.5" font-size="16" text-anchor="middle" class="b" style="fill:#fff">6</text>
+<text x="114.0" y="520.0" font-size="17" text-anchor="start" class="b" >Enough evidence</text>
+<text x="114.0" y="541.0" font-size="14" text-anchor="start" class="t2" >at least 100 cases, and the run finished</text>
+<line x1="772.0" y1="198.7" x2="772.0" y2="489.3" class="arrow"/>
+<line x1="754.0" y1="344.0" x2="772.0" y2="344.0" class="arrow"/>
+<rect x="808.0" y="132.0" width="344.0" height="133.3" rx="14" class="good-bg" />
+<circle cx="840.0" cy="166.0" r="11" class="good"/>
+<path d="M835.0 166.0 l3.6 3.8 l6.4 -7.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="864.0" y="172.0" font-size="20" text-anchor="start" class="b" >Recommend</text>
+<text x="832.0" y="208.0" font-size="14" text-anchor="start" class="t2" >All six hold. Open a pull request</text>
+<text x="832.0" y="228.0" font-size="14" text-anchor="start" class="t2" >for a person to review.</text>
+<path d="M772.0 198.7 H804.0" class="arrow"/><path d="M807.0 198.7 l-9 -6 v12 z" class="arrowhead"/>
+<rect x="808.0" y="277.3" width="344.0" height="133.3" rx="14" class="warn-bg" />
+<circle cx="840.0" cy="311.3" r="11" class="warn"/>
+<text x="840.0" y="316.8" font-size="16" font-weight="700" fill="#fff" text-anchor="middle" style="fill:#fff">?</text>
+<text x="864.0" y="317.3" font-size="20" text-anchor="start" class="b" >Inconclusive</text>
+<text x="832.0" y="353.3" font-size="14" text-anchor="start" class="t2" >The data can't tell: a wide interval,</text>
+<text x="832.0" y="373.3" font-size="14" text-anchor="start" class="t2" >too slow, or too few cases.</text>
+<path d="M772.0 344.0 H804.0" class="arrow"/><path d="M807.0 344.0 l-9 -6 v12 z" class="arrowhead"/>
+<rect x="808.0" y="422.7" width="344.0" height="133.3" rx="14" class="crit-bg" />
+<circle cx="840.0" cy="456.7" r="11" class="crit"/>
+<path d="M835.5 452.2 l9 9 M844.5 452.2 l-9 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+<text x="864.0" y="462.7" font-size="20" text-anchor="start" class="b" >Reject</text>
+<text x="832.0" y="498.7" font-size="14" text-anchor="start" class="t2" >Below the floor, unsafe, clearly worse,</text>
+<text x="832.0" y="518.7" font-size="14" text-anchor="start" class="t2" >or not cheaper.</text>
+<path d="M772.0 489.3 H804.0" class="arrow"/><path d="M807.0 489.3 l-9 -6 v12 z" class="arrowhead"/>
+<text x="600.0" y="598.0" font-size="14" text-anchor="middle" class="t2" >Even a recommendation is only a proposal. Nothing merges, deploys or counts as a verified saving on its own.</text>
+</svg>

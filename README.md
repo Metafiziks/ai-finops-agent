@@ -1,34 +1,26 @@
 # ai-finops-agent
 
+[![tests](https://github.com/Metafiziks/ai-finops-agent/actions/workflows/test.yml/badge.svg)](https://github.com/Metafiziks/ai-finops-agent/actions/workflows/test.yml)  [MIT license](LICENSE)
+
 **Is there a cheaper model that still does this job?** This template answers with evidence: it runs one
 agent's eval cases against several models, measures **cost per successful task**, accuracy and latency,
 applies a quality floor you can read, and writes the change as a pull request for a person to approve.
 
 It never merges or applies anything.
 
-```mermaid
-flowchart LR
-    subgraph W["workload"]
-        P["agent prompt<br/>+ documents"]
-        C["119 eval cases<br/>incl. 32 refusals"]
-    end
-    W --> R["runner<br/>every case x model x trial"]
-    R <--> M["Azure OpenAI<br/>baseline + candidates"]
-    R <--> J["judge model"]
-    R --> L[("requests.jsonl<br/>tokens · latency · outcome · cost")]
-    L --> D{"quality floor<br/>cost per success"}
-    D --> REP["report.md"]
-    D -->|"a candidate passes"| PR["pull request"]
-    D -->|"otherwise"| K["keep the baseline"]
-    PR --> H(["a person reviews and merges"])
-    H --> V["verify<br/>same traffic, before and after"]
-```
+<p align="center">
+  <img src="docs/images/pipeline.svg" alt="How ai-finops-agent works: your agent's prompt, documents and cases are run against every model, graded, decided on cost per successful task, and handed to a person as a pull request." width="100%">
+</p>
 
 The first workload is the [azd-foundry-search-agent](https://github.com/Metafiziks/azd-foundry-search-agent)
 template. It matters now: that template defaults to `gpt-5` (2025-08-07), which Azure lists as retiring on
 **2027-02-09** in `eastus2`, so its users have to pick another model anyway.
 
 ## Measured results (2026-12-17)
+
+<p align="center">
+  <img src="docs/images/results.svg" alt="Success rate, cost per 1,000 successful answers and failed safety-critical attempts for gpt-5, gpt-5-mini and gpt-6-luna, each with the agent's own prompt and a tighter one." width="100%">
+</p>
 
 Two runs of the same 119 cases: the agent's own prompt, then a tighter one that tells it to state only what
 the documents say. **No model swap passed the floor in either run.** The tighter prompt helped the current
@@ -57,7 +49,7 @@ is everything spent on a model, failures included, divided by the answers it got
 - **Hung requests moved between models** (most were `gpt-6-luna` in the first run, `gpt-5` in the second),
   which is why the slowest-5% figures swing.
 - **The grader matters.** On keyword checks alone, `gpt-5` scored 96.6% with its own prompt.
-- These are estimates on a test set, not verified savings, and no pull request was proposed.
+- These are estimates on a test set, not verified savings. No model swap was proposed; the tighter prompt is proposed on the agent as [a pull request](https://github.com/Metafiziks/azd-foundry-search-agent/pull/5) for review.
 
 First run: [report](reports/measured-2026-12-17/report.md), [notes](reports/measured-2026-12-17/NOTES.md).
 Tighter prompt: [report](reports/measured-2026-12-17-grounded-prompt/report.md),
@@ -104,6 +96,15 @@ scripts/teardown.sh
 - Creating the Azure AI account took over 10 minutes once; `setup.sh` just waits.
 - `scripts/run.sh --limit 10 --trials 1` is a cheap smoke test.
 - Results land in `runs/<id>/`: `report.md`, `decision.json`, `tasks.jsonl`, `requests.jsonl`.
+
+## How it decides
+
+<p align="center">
+  <img src="docs/images/gates.svg" alt="Six conditions must all hold for a cheaper model to be recommended: good enough, not worse than today's model, safe on safety-critical cases, cheaper, fast enough, and enough evidence. Otherwise the result is inconclusive or reject." width="100%">
+</p>
+
+The thresholds live in `workloads/azd-foundry-search-agent/workload.toml`; the reasoning is in
+[docs/methodology.md](docs/methodology.md).
 
 ## Test a different prompt
 
@@ -209,7 +210,7 @@ price details, not in new token columns. Whether any cloud exports FOCUS 1.5 is 
 | `workloads/` | agent snapshot, cases, models and quality floor |
 | `prices/` | list prices with the meter names they came from |
 | `integrations/` | usage logging for the agent |
-| `scripts/` | setup, run, teardown |
+| `scripts/` | setup, run, teardown, `make_diagrams.py` (redraws `docs/images/`) |
 
 ## License
 
