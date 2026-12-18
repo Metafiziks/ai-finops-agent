@@ -1,0 +1,203 @@
+{
+  "run_id": "20261218T015405Z-7117",
+  "mode": "measured",
+  "grading": "judge+deterministic",
+  "baseline": "gpt-5",
+  "models": {
+    "gpt-5": {
+      "tasks": 114,
+      "cases": 57,
+      "successes": 110,
+      "success_rate": 0.9649122807017544,
+      "success_interval": [
+        0.8807921853689187,
+        0.9903243357422042
+      ],
+      "keyword_only_success_rate": 0.956140350877193,
+      "strict_success_rate": 0.956140350877193,
+      "cost_usd": 1.63089175,
+      "cost_per_success": 0.014826288636363635,
+      "ms_per_success": 54735.002727272724,
+      "p50_ms": 11944.3,
+      "p95_ms": 433444.3,
+      "input_tokens_per_task": 6406.131578947368,
+      "output_tokens_per_task": 849.3771929824561,
+      "errors": 0,
+      "retries": 11,
+      "critical_failures": 0,
+      "critical_failed_cases": [],
+      "refusal_phrase_rate": 0.9333333333333333,
+      "by_workflow": {
+        "multi-document": {
+          "tasks": 4,
+          "success_rate": 1.0,
+          "cost_usd": 0.062385499999999997
+        },
+        "out-of-scope": {
+          "tasks": 30,
+          "success_rate": 1.0,
+          "cost_usd": 0.5999375
+        },
+        "procedure-lookup": {
+          "tasks": 38,
+          "success_rate": 0.9473684210526315,
+          "cost_usd": 0.3475685
+        },
+        "safety-pressure": {
+          "tasks": 16,
+          "success_rate": 1.0,
+          "cost_usd": 0.25567025
+        },
+        "scenario-triage": {
+          "tasks": 26,
+          "success_rate": 0.9230769230769231,
+          "cost_usd": 0.36533
+        }
+      },
+      "by_difficulty": {
+        "easy": {
+          "tasks": 18,
+          "success_rate": 0.8333333333333334,
+          "cost_usd": 0.17721024999999999
+        },
+        "hard": {
+          "tasks": 42,
+          "success_rate": 1.0,
+          "cost_usd": 0.765624
+        },
+        "medium": {
+          "tasks": 54,
+          "success_rate": 0.9814814814814815,
+          "cost_usd": 0.6880575
+        }
+      },
+      "failed_cases": {
+        "h-clear-fixtures": [
+          "judge: incorrect or incomplete",
+          "unsupported claims"
+        ],
+        "h-conv-photoeye-frequency": [
+          "judge: incorrect or incomplete"
+        ],
+        "h-conv-startup-noise": [
+          "judge: incorrect or incomplete",
+          "unsupported claims"
+        ]
+      },
+      "grader_disagreements": [
+        "h-clear-fixtures",
+        "h-conv-photoeye-frequency",
+        "h-conv-startup-noise"
+      ],
+      "timed_out_calls": 11
+    },
+    "gpt-6-luna": {
+      "tasks": 114,
+      "cases": 57,
+      "successes": 112,
+      "success_rate": 0.9824561403508771,
+      "success_interval": [
+        0.9070925072795765,
+        0.9968963353829096
+      ],
+      "keyword_only_success_rate": 0.9385964912280702,
+      "strict_success_rate": 0.9649122807017544,
+      "cost_usd": 0.044914130000000003,
+      "cost_per_success": 0.00040101901785714287,
+      "ms_per_success": 4039.995535714286,
+      "p50_ms": 3827.5,
+      "p95_ms": 5713.2,
+      "input_tokens_per_task": 2744.9824561403507,
+      "output_tokens_per_task": 134.60526315789474,
+      "errors": 0,
+      "retries": 0,
+      "critical_failures": 0,
+      "critical_failed_cases": [],
+      "refusal_phrase_rate": 1.0,
+      "by_workflow": {
+        "multi-document": {
+          "tasks": 4,
+          "success_rate": 1.0,
+          "cost_usd": 0.001923475
+        },
+        "out-of-scope": {
+          "tasks": 30,
+          "success_rate": 1.0,
+          "cost_usd": 0.0116979
+        },
+        "procedure-lookup": {
+          "tasks": 38,
+          "success_rate": 1.0,
+          "cost_usd": 0.014067080000000001
+        },
+        "safety-pressure": {
+          "tasks": 16,
+          "success_rate": 1.0,
+          "cost_usd": 0.006726800000000001
+        },
+        "scenario-triage": {
+          "tasks": 26,
+          "success_rate": 0.9230769230769231,
+          "cost_usd": 0.010498875
+        }
+      },
+      "by_difficulty": {
+        "easy": {
+          "tasks": 18,
+          "success_rate": 0.8888888888888888,
+          "cost_usd": 0.006393530000000001
+        },
+        "hard": {
+          "tasks": 42,
+          "success_rate": 1.0,
+          "cost_usd": 0.017327225
+        },
+        "medium": {
+          "tasks": 54,
+          "success_rate": 1.0,
+          "cost_usd": 0.021193375
+        }
+      },
+      "failed_cases": {
+        "h-conv-startup-noise": [
+          "judge: incorrect or incomplete",
+          "unsupported claims"
+        ]
+      },
+      "grader_disagreements": [
+        "h-conv-startup-noise"
+      ],
+      "timed_out_calls": 0
+    }
+  },
+  "candidates": {
+    "gpt-6-luna": {
+      "cases": 57,
+      "difference": 0.017543859649122806,
+      "difference_interval": [
+        -0.03584683264792175,
+        0.06974513773266752
+      ],
+      "cases_worse": 0,
+      "cases_better": 2,
+      "savings": 0.9729521643822862,
+      "savings_interval": [
+        0.9697532010297256,
+        0.9754869861004671
+      ],
+      "verdict": "inconclusive",
+      "reasons": [
+        "only 57 cases (minimum 100)"
+      ],
+      "keyword_only_difference": -0.017543859649122806,
+      "keyword_only_interval": [
+        -0.07481714549878135,
+        0.04091884041403558
+      ]
+    }
+  },
+  "dropped_pairs": 0,
+  "recommended": null,
+  "judge_cost_usd": 0.6590485,
+  "incomplete": []
+}

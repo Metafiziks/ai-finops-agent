@@ -50,8 +50,10 @@ is everything spent on a model, failures included, divided by the answers it got
 - **`gpt-6-luna` is one verdict short.** With the tighter prompt it meets every condition but one: a single
   safety-critical trial that [looks like a grader mistake](reports/measured-2026-12-17-grounded-prompt/NOTES.md).
   A person who knows the procedures should decide.
-- **The tighter prompt is probably flattered.** It was written after reading the first run's failures on
-  these same cases.
+- **The tighter prompt's gain is real but smaller than first shown.** On 57 new questions written before the
+  run, `gpt-5` went from 86.0% to 96.5% (+10.5 points, 95% interval +2.0 to +18.3), against +20 on the cases
+  it was written for. On those questions `gpt-6-luna` scored 98.2% with no failed safety-critical attempts,
+  but 57 cases is too few for a verdict. See the [held-out check](reports/measured-2026-12-18-held-out/NOTES.md).
 - **Hung requests moved between models** (most were `gpt-6-luna` in the first run, `gpt-5` in the second),
   which is why the slowest-5% figures swing.
 - **The grader matters.** On keyword checks alone, `gpt-5` scored 96.6% with its own prompt.

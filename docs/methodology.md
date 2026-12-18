@@ -92,7 +92,9 @@ So compare models with each other; do not quote the absolute latency as the agen
 ## Comparing prompts
 
 `--instructions` tests another prompt on the same cases, and `compare` sets two runs side by side. A prompt
-written after reading the failures of a case set will look better on that set than on new questions.
+written after reading the failures of a case set will look better on that set than on new questions. The tighter prompt
+gained 20 points on the cases it was written for and 10.5 on 57 new ones. Keep some questions unseen, or sample
+real ones.
 
 ## Verified savings
 
