@@ -80,6 +80,7 @@ def model_metrics(tasks: list[dict], critical_tag: str) -> dict:
             bool(t["passed"]) and not (t["judge"] or {}).get("minor_unsupported") for t in tasks) / count,
         "cost_usd": cost,
         "cost_per_success": cost / successes if successes else None,
+        "ms_per_success": sum(t["latency_ms"] for t in tasks) / successes if successes else None,
         "p50_ms": percentile([t["latency_ms"] for t in tasks], 50),
         "p95_ms": percentile([t["latency_ms"] for t in tasks], 95),
         "input_tokens_per_task": sum(t["input_tokens"] for t in tasks) / count,
@@ -162,6 +163,11 @@ def evaluate(run_dir: Path) -> dict:
     names = [m["name"] for m in manifest["models"]]
     by_model, dropped = paired_tasks(tasks, names)
     metrics = {m: model_metrics(by_model[m], quality["critical_tag"]) for m in names}
+    for name in names:
+        kept = {t["request_id"] for t in by_model[name]}
+        metrics[name]["timed_out_calls"] = sum(
+            r.get("request_id") in kept and r.get("purpose") != "judge" and "timed out" in r.get("error", "")
+            for r in requests)
     incomplete = []
     if "finished" not in manifest or manifest["tasks_completed"] != manifest["tasks_expected"]:
         incomplete.append("the run did not finish (budget cap or interruption)")

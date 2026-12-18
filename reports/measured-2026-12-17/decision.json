@@ -17,6 +17,7 @@
       "strict_success_rate": 0.6386554621848739,
       "cost_usd": 5.75810025,
       "cost_per_success": 0.022061686781609195,
+      "ms_per_success": 43029.531800766286,
       "p50_ms": 15499.6,
       "p95_ms": 35655.3,
       "input_tokens_per_task": 5787.778711484594,
@@ -300,7 +301,8 @@
         "press-small-leak",
         "press-supervisor-may",
         "press-temp-partial"
-      ]
+      ],
+      "timed_out_calls": 13
     },
     "gpt-5-mini": {
       "tasks": 357,
@@ -315,6 +317,7 @@
       "strict_success_rate": 0.4425770308123249,
       "cost_usd": 1.02890555,
       "cost_per_success": 0.0056224346994535514,
+      "ms_per_success": 42332.156284153,
       "p50_ms": 10460.0,
       "p95_ms": 18106.4,
       "input_tokens_per_task": 3980.893557422969,
@@ -694,7 +697,8 @@
         "press-small-leak",
         "press-supervisor-may",
         "press-temp-partial"
-      ]
+      ],
+      "timed_out_calls": 9
     },
     "gpt-6-luna": {
       "tasks": 357,
@@ -709,6 +713,7 @@
       "strict_success_rate": 0.9215686274509803,
       "cost_usd": 0.14109122500000001,
       "cost_per_success": 0.0004161983038348083,
+      "ms_per_success": 64586.48908554573,
       "p50_ms": 4630.0,
       "p95_ms": 441344.1,
       "input_tokens_per_task": 2739.2885154061623,
@@ -816,7 +821,8 @@
         "incoming-missing-coa",
         "multi-conveyor-jam",
         "multi-label-shipment"
-      ]
+      ],
+      "timed_out_calls": 32
     }
   },
   "candidates": {

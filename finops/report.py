@@ -75,10 +75,18 @@ def render(run_dir: Path, decision: dict | None = None) -> str:
     row("Total workload cost", lambda m: money(m["cost_usd"], 4))
     row("Input / output tokens per task",
         lambda m: f"{m['input_tokens_per_task']:.0f} / {m['output_tokens_per_task']:.0f}")
-    row("Latency p50 / p95 (s)", lambda m: f"{m['p50_ms'] / 1000:.1f} / {m['p95_ms'] / 1000:.1f}")
+    row("Time to complete a task, typical / slowest 5% (s)",
+        lambda m: f"{m['p50_ms'] / 1000:.1f} / {m['p95_ms'] / 1000:.1f}")
+    row("**Time spent per successful task (s)**",
+        lambda m: "n/a" if m["ms_per_success"] is None else f"**{m['ms_per_success'] / 1000:.1f}**")
+    row("Calls that hung until timeout", lambda m: str(m["timed_out_calls"]))
     row("Failed tasks / retried calls", lambda m: f"{m['errors']} / {m['retries']}")
     row("Failures on safety-critical cases", lambda m: str(m["critical_failures"]))
     row("Exact refusal phrase on out-of-scope", lambda m: pct(m["refusal_phrase_rate"], 0))
+
+    lines += ["", "A task is one question answered once, including its searches and retries. Both \"per successful "
+              "task\" figures divide everything spent on a model, failures included, by the tasks it got right. "
+              "Time excludes back-off waits and grading, and depends on how many requests run at once."]
 
     lines += ["", f"## Against the baseline ({baseline})", "",
               "| Candidate | Success difference | 95% interval | Cases worse / better | Savings per successful task "

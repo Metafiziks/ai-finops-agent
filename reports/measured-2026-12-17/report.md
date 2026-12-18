@@ -36,10 +36,14 @@ Decide whether unsupported additions matter for your use before acting on either
 | Cost per 1,000 successful tasks | $22.06 | $5.62 | $0.42 |
 | Total workload cost | $5.7581 | $1.0289 | $0.1411 |
 | Input / output tokens per task | 5788 / 1019 | 3981 / 989 | 2739 / 182 |
-| Latency p50 / p95 (s) | 15.5 / 35.7 | 10.5 / 18.1 | 4.6 / 441.3 |
+| Time to complete a task, typical / slowest 5% (s) | 15.5 / 35.7 | 10.5 / 18.1 | 4.6 / 441.3 |
+| **Time spent per successful task (s)** | **43.0** | **42.3** | **64.6** |
+| Calls that hung until timeout | 13 | 9 | 32 |
 | Failed tasks / retried calls | 0 / 15 | 0 / 9 | 1 / 32 |
 | Failures on safety-critical cases | 17 | 34 | 1 |
 | Exact refusal phrase on out-of-scope | 97% | 95% | 98% |
+
+A task is one question answered once, including its searches and retries. Both "per successful task" figures divide everything spent on a model, failures included, by the tasks it got right. Time excludes back-off waits and grading, and depends on how many requests run at once.
 
 ## Against the baseline (gpt-5)
 

@@ -37,9 +37,13 @@ template. It matters now: that template defaults to `gpt-5` (2025-08-07), which 
 | Success rate, judged | 73.1% | 51.3% | 95.0% |
 | Success rate, keyword checks only | 96.6% | 82.1% | 95.0% |
 | Cost per 1,000 successful tasks | $22.06 | $5.62 | $0.42 |
+| Time to complete a task, typical / slowest 5% (s) | 16 / 36 | 11 / 18 | 5 / 441 |
+| Same, one request at a time (24 cases) | 16 / 33 | 11 / 431 | 5 / 17 |
 | Failed attempts on safety-critical cases (of 42) | 17 | 34 | 1 |
 | Verdict | | reject | reject |
 
+- A **task** is one question answered once, including searches and retries. **Cost per 1,000 successful
+  tasks** is everything spent on a model, failures included, divided by the answers it got right, times 1,000.
 - **The grader changes the picture.** The judge fails answers that add instructions no document supports,
   which `gpt-5` often does. On keyword checks alone, `gpt-6-luna` is 1.7 points below `gpt-5`
   (95% interval -6.0 to +2.7): still not proven as good.
