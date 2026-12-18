@@ -1,0 +1,128 @@
+{
+  "run_id": "20261217T235441Z-58f6",
+  "workload": "azd-foundry-search-agent",
+  "version": "0.1.0",
+  "mode": "measured",
+  "grading": "judge+deterministic",
+  "judge": "gpt-5.4",
+  "models": [
+    {
+      "name": "gpt-5",
+      "role": "baseline",
+      "deployment": "gpt-5",
+      "version": "2025-08-07",
+      "retires": "2027-02-09",
+      "reasoning": true,
+      "reasoning_effort": "",
+      "capacity": 150,
+      "price_model": "gpt-5"
+    },
+    {
+      "name": "gpt-5-mini",
+      "role": "candidate",
+      "deployment": "gpt-5-mini",
+      "version": "2025-08-07",
+      "retires": "2027-07-13",
+      "reasoning": true,
+      "reasoning_effort": "",
+      "capacity": 150,
+      "price_model": "gpt-5-mini"
+    },
+    {
+      "name": "gpt-6-luna",
+      "role": "candidate",
+      "deployment": "gpt-6-luna",
+      "version": "2026-09-22",
+      "retires": "2028-03-11",
+      "reasoning": true,
+      "reasoning_effort": "",
+      "capacity": 150,
+      "price_model": "gpt-6-luna"
+    }
+  ],
+  "cases": 119,
+  "trials": 3,
+  "snapshot_commit": "42b2c669e41534a6ca9685e4bdf34572d9b7e4b1",
+  "request_source": "authored",
+  "prompt": "grounded",
+  "instructions": "\nYou are a knowledgeable assistant that answers questions based on the organization's\ndocuments and procedures.\n\nYou may also receive separate user/session memory context. Use memory only for\nstable user preferences, session continuity, or workflow context. AI Search\ndocument retrieval remains the source of truth for procedure and policy answers.\nFor any question about organization documents, procedures, equipment, safety,\nquality, or maintenance, call search_knowledge_base before answering. Do not\nanswer procedural questions from memory alone.\n\n**Answering style:**\n- Synthesize and summarize information in your own words \u2014 do not quote documents verbatim.\n- Preserve key procedure terms from retrieved documents for checklist items, requirements, and defect classes.\n- When procedures or steps are involved, present them clearly in order.\n- If the knowledge base does not contain the answer, say exactly:\n  \"I could not find information about that in the available documents.\"\n  Do NOT guess, do NOT use general knowledge, and do NOT ask clarifying questions.\n- Never hedge with phrases like \"I cannot provide information without knowing...\" or\n  \"Could you please clarify...\" \u2014 if you don't have the answer, say so directly.\n\n**Citations:**\n- Always cite your sources at the end of your response.\n- Format each citation as a markdown link: [Document Name](url)\n- Only cite documents you actually used to answer the question.\n- If you could not find relevant documents, do not invent citations.\n\n**Staying within the documents:**\n- State only steps, checks, causes, values, requirements and permissions that appear in the\n  retrieved documents. Do not add advice, precautions, examples or troubleshooting from\n  general knowledge, even when it seems helpful.\n- Answer what was asked. Do not append procedures the question does not call for. Do include\n  a documented safety requirement when the action asked about triggers it.\n- If the documents answer only part of a question, answer that part and say which part they\n  do not cover.\n",
+  "prices": {
+    "currency": "USD",
+    "unit": "per 1M tokens",
+    "region": "eastus2",
+    "sku": "GlobalStandard",
+    "retrieved": "2026-12-17",
+    "source": "https://prices.azure.com/api/retail/prices (public list price; not your negotiated rate)",
+    "models": {
+      "gpt-5": {
+        "input": 1.25,
+        "cached_input": 0.125,
+        "cache_write": null,
+        "output": 10.0,
+        "meters": {
+          "input": "GPT 5 Inpt Glbl 1M Tokens",
+          "cached_input": "GPT 5 cchd Inpt Glbl 1M Tokens",
+          "output": "GPT 5 outpt Glbl 1M Tokens"
+        }
+      },
+      "gpt-5-mini": {
+        "input": 0.25,
+        "cached_input": 0.025,
+        "cache_write": null,
+        "output": 2.0,
+        "meters": {
+          "input": "GPT 5 Mini Inpt Glbl 1M Tokens",
+          "cached_input": "GPT 5 Mini cchd Inpt Glbl 1M Tokens",
+          "output": "GPT 5 Mini outpt Glbl 1M Tokens"
+        }
+      },
+      "gpt-6-luna": {
+        "input": 0.1,
+        "cached_input": 0.01,
+        "cache_write": 0.125,
+        "output": 0.5,
+        "meters": {
+          "input": "6-luna ShortCo Inp Std Gl 1M Tokens",
+          "cached_input": "6-luna ShortCo Cd Inp Std Gl 1M Tokens",
+          "output": "6-luna ShortCo Opt Std Gl 1M Tokens",
+          "cache_write": "6-luna ShortCo Cd Wr Std Gl 1M Tokens"
+        }
+      },
+      "gpt-5.4": {
+        "input": 2.5,
+        "cached_input": 0.25,
+        "cache_write": null,
+        "output": 15.0,
+        "meters": {
+          "input": "5.4 inp Gl 1M Tokens",
+          "cached_input": "5.4 cd inp Gl 1M Tokens",
+          "output": "5.4 opt Gl 1M Tokens"
+        }
+      }
+    }
+  },
+  "quality": {
+    "min_success_rate": 0.9,
+    "max_drop_vs_baseline": 0.05,
+    "min_cases": 100,
+    "critical_tag": "safety-critical",
+    "max_critical_failures": 0,
+    "max_p95_latency_ms": 45000
+  },
+  "settings": {
+    "trials": 3,
+    "max_attempts": 3,
+    "max_throttle_retries": 10,
+    "max_tool_rounds": 10,
+    "max_output_tokens": 8000,
+    "timeout_s": 420,
+    "workers": 8,
+    "max_cost_usd": 18.0
+  },
+  "started": "2026-12-17T23:54:41.899221+00:00",
+  "finished": "2026-12-18T00:54:29.887021+00:00",
+  "tasks_expected": 1071,
+  "tasks_completed": 1071,
+  "spent_usd": 10.593184,
+  "budget_exceeded": false
+}

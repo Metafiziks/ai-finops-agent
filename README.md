@@ -28,32 +28,39 @@ The first workload is the [azd-foundry-search-agent](https://github.com/Metafizi
 template. It matters now: that template defaults to `gpt-5` (2025-08-07), which Azure lists as retiring on
 **2027-02-09** in `eastus2`, so its users have to pick another model anyway.
 
-## Measured result (2026-12-17)
+## Measured results (2026-12-17)
 
-**Keep `gpt-5` for now.** Neither candidate passed. `gpt-6-luna` came close and is far cheaper.
+Two runs of the same 119 cases: the agent's own prompt, then a tighter one that tells it to state only what
+the documents say. **No model swap passed the floor in either run.** The tighter prompt helped the current
+model a lot.
 
-| | gpt-5 (baseline) | gpt-5-mini | gpt-6-luna |
+| | gpt-5 | gpt-5-mini | gpt-6-luna |
 |---|---|---|---|
-| Success rate, judged | 73.1% | 51.3% | 95.0% |
-| Success rate, keyword checks only | 96.6% | 82.1% | 95.0% |
-| Cost per 1,000 successful tasks | $22.06 | $5.62 | $0.42 |
-| Time to complete a task, typical / slowest 5% (s) | 16 / 36 | 11 / 18 | 5 / 441 |
-| Same, one request at a time (24 cases) | 16 / 33 | 11 / 431 | 5 / 17 |
-| Failed attempts on safety-critical cases (of 42) | 17 | 34 | 1 |
-| Verdict | | reject | reject |
+| Success rate, agent's prompt | 73.1% | 51.3% | 95.0% |
+| Success rate, tighter prompt | 93.3% | 74.5% | 96.4% |
+| Failed safety-critical attempts, of 42 (agent's / tighter) | 17 / 3 | 34 / 18 | 1 / 1 |
+| Cost per 1,000 successful tasks (agent's / tighter) | $22.06 / $16.96 | $5.62 / $3.90 | $0.42 / $0.43 |
+| Typical task, seconds (agent's / tighter) | 16 / 12 | 11 / 10 | 5 / 4 |
+| Slowest 5% over, seconds (agent's / tighter) | 36 / 429 | 18 / 18 | 441 / 8 |
+| Verdict with the tighter prompt | | reject | reject |
 
-- A **task** is one question answered once, including searches and retries. **Cost per 1,000 successful
-  tasks** is everything spent on a model, failures included, divided by the answers it got right, times 1,000.
-- **The grader changes the picture.** The judge fails answers that add instructions no document supports,
-  which `gpt-5` often does. On keyword checks alone, `gpt-6-luna` is 1.7 points below `gpt-5`
-  (95% interval -6.0 to +2.7): still not proven as good.
-- **The baseline misses the 90% floor too**, on the judged measure.
-- `gpt-6-luna` failed one safety-critical attempt, and had hung requests under load (one at a time its p95
-  was 17 s).
+A **task** is one question answered once, including searches and retries. **Cost per 1,000 successful tasks**
+is everything spent on a model, failures included, divided by the answers it got right, times 1,000.
+
+- **`gpt-6-luna` is one verdict short.** With the tighter prompt it meets every condition but one: a single
+  safety-critical trial that [looks like a grader mistake](reports/measured-2026-12-17-grounded-prompt/NOTES.md).
+  A person who knows the procedures should decide.
+- **The tighter prompt is probably flattered.** It was written after reading the first run's failures on
+  these same cases.
+- **Hung requests moved between models** (most were `gpt-6-luna` in the first run, `gpt-5` in the second),
+  which is why the slowest-5% figures swing.
+- **The grader matters.** On keyword checks alone, `gpt-5` scored 96.6% with its own prompt.
 - These are estimates on a test set, not verified savings, and no pull request was proposed.
 
-[Full report](reports/measured-2026-12-17/report.md) and [notes on how it was run](reports/measured-2026-12-17/NOTES.md),
-including what was changed after the smoke tests.
+First run: [report](reports/measured-2026-12-17/report.md), [notes](reports/measured-2026-12-17/NOTES.md).
+Tighter prompt: [report](reports/measured-2026-12-17-grounded-prompt/report.md),
+[comparison](reports/measured-2026-12-17-grounded-prompt/compare.md),
+[notes](reports/measured-2026-12-17-grounded-prompt/NOTES.md).
 
 ## Try it offline (no cloud, no cost)
 
@@ -145,6 +152,8 @@ Then summarise the agent's log by workflow and model:
 ```bash
 python3 -m finops summarize agent.log
 ```
+
+`grounded-prompt.patch` in the same folder is the tighter prompt as a change to the agent. It is not applied.
 
 The middleware is tested against a stand-in, **not yet against the hosted runtime**. A streamed call that
 fails part way may not be logged. It covers the sample access mode, not Purview mode.
